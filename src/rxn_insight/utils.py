@@ -23,9 +23,23 @@ from rdkit.Chem.Scaffolds.MurckoScaffold import GetScaffoldForMol
 from rxnmapper import RXNMapper
 from scipy.spatial.distance import braycurtis, canberra, chebyshev, \
     cityblock, correlation, cosine, euclidean, minkowski, \
-    dice, hamming, jaccard, kulczynski1, rogerstanimoto, \
-    russellrao, sokalmichener, sokalsneath, yule
+    dice, hamming, jaccard, rogerstanimoto, \
+    russellrao, sokalsneath, yule         
+# delete import kulczynski1 and sokalmichener,  and redefine
+def kulczynski1(u, v):
+    u = np.asarray(u)
+    v = np.asarray(v)
+    return np.sum(np.minimum(u, v)) / np.sum(np.maximum(u, v))
+def sokalmichener(u, v):
+    u = np.asarray(u)
+    v = np.asarray(v)
 
+    a = np.sum((u == 1) & (v == 1))
+    b = np.sum((u == 1) & (v == 0))
+    c = np.sum((u == 0) & (v == 1))
+    d = np.sum((u == 0) & (v == 0))
+
+    return (b + c) / (a + b + c + d)
 pd.options.mode.chained_assignment = None
 
 
@@ -872,7 +886,7 @@ def calculate_yule_similarity(v1: npt.NDArray[Any], v2: npt.NDArray[Any]) -> flo
     Returns:
         float: Yule similarity.
     """
-    return 1 - kulczynski1(v1, v2)
+    return 1 - yule(v1, v2)
 
 
 def calculate_braycurtis_similarity(v1: npt.NDArray[Any], v2: npt.NDArray[Any]) -> float:
